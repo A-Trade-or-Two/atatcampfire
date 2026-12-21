@@ -1,0 +1,43 @@
+# Kamal deploy for the A Trade or Two community chat (Campfire).
+service: atatcampfire
+image: atatcampfire
+
+servers:
+  web:
+    - 10.0.0.103
+
+# kamal-proxy terminates SSL (Let's Encrypt) and shares the server with the
+# main site. DNS for the host must reach this server on ports 80 and 443.
+proxy:
+  ssl: true
+  host: community.atradeortwo.com
+  healthcheck:
+    path: /up
+
+registry:
+  server: localhost:5555
+
+builder:
+  arch: amd64
+
+env:
+  secret:
+    - SECRET_KEY_BASE
+    - VAPID_PUBLIC_KEY
+    - VAPID_PRIVATE_KEY
+
+aliases:
+  console: app exec --interactive --reuse "bin/rails console"
+  shell: app exec --interactive --reuse "bash"
+  logs: app logs -f
+  dbc: app exec --interactive --reuse "bin/rails dbconsole --include-password"
+
+ssh:
+  user: jhassell
+  keys:
+    - ~/.ssh/atradeortwo_deploy
+  keys_only: true
+
+# Database and uploaded files live here; back this volume up.
+volumes:
+  - "campfire:/rails/storage"
